@@ -13,6 +13,14 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import {
+  asText,
+  block,
+  enabledRules as enabled,
+  lintLines,
+  ruleLines,
+  severity,
+} from '@fs/eslint-config-frontier-react/testing'
 import { ESLint } from 'eslint'
 import { presets } from '../../index.js'
 import probes from './config-probes.js'
@@ -30,15 +38,6 @@ const eslint = new ESLint({
   overrideConfigFile: true,
   overrideConfig: [...presets.reactApp(), consumerSettings],
 })
-
-const severity = (setting) => ['off', 'warn', 'error'][Array.isArray(setting) ? setting[0] : setting] ?? String(setting)
-const enabled = (rules) =>
-  Object.entries(rules ?? {})
-    .filter(([, setting]) => severity(setting) !== 'off')
-    .sort(([a], [b]) => (a > b ? 1 : -1))
-
-// Store snapshots as plain text, one rule or message per line, so a change reads as a line diff.
-const asText = (value) => value
 
 const FRAMEWORK_PREFIXES = ['jest/', 'vitest/', 'mocha/', 'wdio/', 'cypress/', 'chai-friendly/', 'test-selectors/']
 
@@ -75,11 +74,7 @@ describe('@fs/eslint-config-tree reactApp', () => {
   for (const file of ['src/file.js', 'src/Component.tsx', 'src/Component.test.tsx', 'test/client/login-spec.ts']) {
     it(`resolved rules for ${file}`, async (t) => {
       const config = await eslint.calculateConfigForFile(file)
-      const lines = enabled(config.rules).map(([name, setting]) => {
-        const options = Array.isArray(setting) ? setting.slice(1) : []
-        return `${name} = ${severity(setting)}${options.length ? ` ${JSON.stringify(options)}` : ''}`
-      })
-      t.assert.snapshot(`\n${lines.join('\n')}\n`, { serializers: [asText] })
+      t.assert.snapshot(block(ruleLines(config.rules)), { serializers: [asText] })
     })
   }
 
@@ -90,15 +85,7 @@ describe('@fs/eslint-config-tree reactApp', () => {
       .filter((result) => !result.filePath.endsWith('.json'))
       .flatMap((result) => result.messages.filter((message) => message.fatal || !message.ruleId))
     assert.deepEqual(fatal, [], 'every code fixture lints without a crash or parse error')
-    const lines = results
-      .filter((result) => result.messages.length)
-      .map((result) => [
-        path.relative(root, result.filePath),
-        ...result.messages.map((m) => `  ${m.line}:${m.column} ${severity(m.severity)} ${m.ruleId ?? m.message}`),
-      ])
-      .sort(([a], [b]) => (a > b ? 1 : -1))
-      .flat()
-    t.assert.snapshot(`\n${lines.join('\n')}\n`, { serializers: [asText] })
+    t.assert.snapshot(block(lintLines(results, root)), { serializers: [asText] })
   })
 })
 

@@ -19,7 +19,8 @@ export function reactApp() {
     ...frontier.lodash,
     ...scope(frontier.esx, { files: ['src/**'] }),
     ...scope(frontier.jest, { ignores: ACCEPTANCE_TEST_FILES }),
-    ...frontier.cypress,
+    // Frontier treats `*.spec.*` as Cypress; in Tree apps a spec under `test/` is a WDIO suite.
+    ...scope(frontier.cypress, { ignores: ACCEPTANCE_TEST_FILES }),
     ...frontier.json,
     ...frontier.guardrails,
     ...quality,
@@ -55,6 +56,8 @@ export function service({ tests = 'vitest' } = {}) {
  * @returns {import('eslint').Linter.Config[]} The preset.
  */
 export function acceptanceTests() {
-  // frontier.cypress is here for the mocha plugin it registers; its rules only match Cypress files.
-  return [...frontier.base, ...frontier.typescript, ...frontier.cypress, ...frontier.json, ...qa, ...frontier.prettier]
+  // Only the plugin registration of frontier.cypress (qa's mocha rules need its mocha plugin), not its rules: here
+  // every `*.spec.*` file is a WDIO suite.
+  const cypressPlugins = frontier.cypress.filter((config) => !config.files)
+  return [...frontier.base, ...frontier.typescript, ...cypressPlugins, ...frontier.json, ...qa, ...frontier.prettier]
 }
