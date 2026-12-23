@@ -2,6 +2,9 @@
 
 ## 8.0.0 - unreleased
 
+- Prettier no longer runs through ESLint (frontier 12): run `prettier --check .` as its own CI step. This repo
+  now does too, and CI also runs `npm run lint`.
+
 - Presets take frontier's `level` (`'default'` or `'strict'`), and `reactApp` takes `jsxRuntime`.
 - SonarJS comes from frontier's guardrails, which own the duplicate-code and error-handling rules; the quality
   layer keeps the rest at warn.

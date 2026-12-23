@@ -18,19 +18,23 @@ export default defineConfig([
 ])
 ```
 
-| Preset | For |
-| --- | --- |
-| `presets.reactApp()` | tree-person-r9, tree-r9, group-management, sources-r9, ancestors-r9, tree-test-data |
-| `presets.service({ tests })` | prerender-deliver, prerender-service, tree-slack-github-notifications; `tests` is `'vitest'` (default), `'jest'` or `'none'` |
-| `presets.acceptanceTests()` | a repo, or a folder with its own eslint.config file, that only holds WDIO suites |
+| Preset                       | For                                                                                                                                 |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `presets.reactApp()`         | tree-person-r9, tree-r9, group-management, sources-r9, ancestors-r9, tree-test-data. Takes `jsxRuntime` and `level` like frontier's |
+| `presets.service({ tests })` | prerender-deliver, prerender-service, tree-slack-github-notifications; `tests` is `'vitest'` (default), `'jest'` or `'none'`        |
+| `presets.acceptanceTests()`  | a repo, or a folder with its own eslint.config file, that only holds WDIO suites                                                    |
+
+Every preset takes frontier's `level` (`'default'` or `'strict'`). Prettier runs on its own, not through ESLint: add
+`"prettier": "@fs/eslint-config-frontier-react/prettier-options"` and a `prettier --check .` CI step, as frontier's
+README shows.
 
 Presets are built from frontier's layers (`import { configs } from '@fs/eslint-config-frontier-react'`) and these:
 
-| Layer | What it adds |
-| --- | --- |
+| Layer     | What it adds                                                                       |
+| --------- | ---------------------------------------------------------------------------------- |
 | `quality` | SonarJS and promise rules at `warn`, relaxed in tests, stories, mocks and fixtures |
-| `react` | `data-testid` on interactive elements (eslint-plugin-test-selectors) |
-| `qa` | WDIO + mocha + chai rules and globals for suites under `test/` |
+| `react`   | `data-testid` on interactive elements (eslint-plugin-test-selectors)               |
+| `qa`      | WDIO + mocha + chai rules and globals for suites under `test/`                     |
 
 ## Acceptance tests
 

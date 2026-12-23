@@ -5,11 +5,13 @@ A few sentences describing the overall goals of the pull request's commits. Refe
 Review: [CONTRIBUTING.md](/.github/CONTRIBUTING.md)
 
 ## Changes
+
 - Summarize
 - Your
 - Changes
 
 ## To-Dos
+
 - [ ] Run tests (part of pre-push hook)
 - [ ] Update demo and tests, if linting configuration is being changed
 - [ ] Update documentation & README
