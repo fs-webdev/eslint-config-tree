@@ -12,12 +12,24 @@ import wdio from 'eslint-plugin-wdio'
 import globals from 'globals'
 import { ACCEPTANCE_TEST_FILES } from '../files.js'
 
+// eslint-plugin-wdio's `flat/recommended` turns into a type-aware config whenever typescript-eslint resolves (frontier
+// brings it), and then parses every file it covers with the project service, JavaScript suites included. Take its
+// plugin, globals and JavaScript rules for every suite, and its type-aware rule only for TypeScript suites, which
+// frontier's typescript layer already parses with types.
+const wdioFlat = wdio.configs['flat/recommended']
+
 // Scoped to code files: `test/**` also matches test/tsconfig.json, where these JavaScript rules can't run.
 export default withPluginsEverywhere(
   'tree/qa',
   scope(
     [
-      { ...wdio.configs['flat/recommended'], name: 'tree/qa/wdio', files: ACCEPTANCE_TEST_FILES },
+      {
+        name: 'tree/qa/wdio',
+        files: ACCEPTANCE_TEST_FILES,
+        plugins: wdioFlat.plugins,
+        languageOptions: { globals: wdioFlat.languageOptions.globals },
+        rules: wdio.configs.recommended.rules,
+      },
       {
         name: 'tree/qa/rules',
         files: ACCEPTANCE_TEST_FILES,
@@ -57,6 +69,9 @@ export default withPluginsEverywhere(
             files: ACCEPTANCE_TEST_FILES,
             rules: {
               '@typescript-eslint/no-unused-expressions': 'off',
+              // The type-aware version of wdio/await-expect.
+              'wdio/await-expect': 'off',
+              'wdio/no-floating-promise': 'error',
               // Page objects return elements typed by WDIO as loosely as they come.
               '@typescript-eslint/no-unsafe-assignment': 'off',
               '@typescript-eslint/no-unsafe-member-access': 'off',
