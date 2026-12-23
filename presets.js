@@ -55,5 +55,6 @@ export function service({ tests = 'vitest' } = {}) {
  * @returns {import('eslint').Linter.Config[]} The preset.
  */
 export function acceptanceTests() {
-  return [...frontier.base, ...frontier.typescript, ...frontier.json, ...qa, ...frontier.prettier]
+  // frontier.cypress is here for the mocha plugin it registers; its rules only match Cypress files.
+  return [...frontier.base, ...frontier.typescript, ...frontier.cypress, ...frontier.json, ...qa, ...frontier.prettier]
 }

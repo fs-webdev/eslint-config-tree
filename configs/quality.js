@@ -1,13 +1,13 @@
 // Tree's additions for any code: SonarJS and promise rules at `warn`, so they show up in editors and the lint
 // warnings sheet without blocking a build. Applies to React apps and Node services alike.
-import { files, scope } from '@fs/eslint-config-frontier-react'
+import { files, scope, withPluginsEverywhere } from '@fs/eslint-config-frontier-react'
 import promise from 'eslint-plugin-promise'
 import sonarjs from 'eslint-plugin-sonarjs'
 import { RELAXED_FILES } from '../files.js'
 
 const { CODE_FILES } = files
 
-export default [
+export default withPluginsEverywhere('tree/quality', [
   {
     name: 'tree/quality',
     files: CODE_FILES,
@@ -73,4 +73,4 @@ export default [
     ],
     { files: CODE_FILES }
   ),
-]
+])
