@@ -1,5 +1,5 @@
 // Tree presets: frontier's layers plus Tree's quality, React and acceptance-test layers.
-import { atLevel, configs as frontier, scope } from '@fs/eslint-config-frontier-react'
+import { atLevel, files, configs as frontier, scope } from '@fs/eslint-config-frontier-react'
 import qa from './configs/qa.js'
 import quality from './configs/quality.js'
 import react from './configs/react.js'
@@ -21,6 +21,7 @@ export function reactApp({ jsxRuntime = 'classic', level = 'default' } = {}) {
       ...frontier.react,
       ...(jsxRuntime === 'automatic' ? frontier.jsxRuntime : []),
       ...frontier.lodash,
+      ...scope(frontier.node, { files: files.NODE_TOOLING_FILES }),
       ...scope(frontier.esx, { files: ['src/**'] }),
       ...scope(frontier.jest, { ignores: ACCEPTANCE_TEST_FILES }),
       // Frontier treats `*.spec.*` as Cypress; in Tree apps a spec under `test/` is a WDIO suite.
