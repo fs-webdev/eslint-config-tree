@@ -1,0 +1,13 @@
+# CHANGELOG
+
+## 8.0.0 - unreleased
+
+- **Breaking: flat config only, ESLint 9, Node 24, ESM.** Built on `@fs/eslint-config-frontier-react` 12, which
+  drops `eslint-config-airbnb` (see its RULES.md).
+- Layers `quality` (SonarJS + promise), `react` (test selectors) and `qa` (WDIO + mocha + chai suites under
+  `test/`), and presets `reactApp()`, `service({ tests })` and `acceptanceTests()`. The default export is
+  `reactApp()`.
+- Dropped: `eslint-plugin-deprecate` (no rules were on; typescript-eslint's `no-deprecated` replaces it),
+  `eslint-plugin-html`, and the JSDoc layer from the default (add frontier's `configs.jsdoc` to opt in).
+- Tests run on `node:test` with plain-text snapshots (rule matrix, resolved rules per file shape, fixture lint
+  results) instead of ava and full `--print-config` dumps.

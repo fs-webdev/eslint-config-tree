@@ -1,8 +1,16 @@
-// Composed from granular exports, the way frontier builds its own `index`: `./es6` is the framework-agnostic
-// base, `./jest` scopes frontier's Jest configuration away from acceptance tests, and `./qa` supplies the
-// mocha + WDIO treatment those acceptance tests get instead. A consumer that wants no Jest configuration at
-// all (vitest, no unit-test runner) extends `./es6` directly.
-module.exports = {
-  extends: ['@fs/eslint-config-frontier-react/react', './es6', './jest', './qa'],
-  overrides: [{ files: ['src/**'], extends: ['@fs/eslint-config-frontier-react/esx'] }],
-}
+// @fs/eslint-config-tree: Tree's ESLint flat configs, on top of @fs/eslint-config-frontier-react.
+//
+//   // eslint.config.mjs
+//   import { defineConfig } from 'eslint/config'
+//   import { presets } from '@fs/eslint-config-tree'
+//   export default defineConfig([...presets.reactApp(), { rules: { ... } }])
+import qa from './configs/qa.js'
+import quality from './configs/quality.js'
+import react from './configs/react.js'
+import * as presets from './presets.js'
+
+export const configs = { qa, quality, react }
+export { presets }
+export * as files from './files.js'
+
+export default presets.reactApp()
