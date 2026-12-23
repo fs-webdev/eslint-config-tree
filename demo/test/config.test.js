@@ -106,3 +106,21 @@ describe('@fs/eslint-config-tree service', () => {
     }
   })
 })
+
+describe('@fs/eslint-config-tree acceptanceTests', () => {
+  it('lints JavaScript and TypeScript suites as WDIO, without Cypress rules', async () => {
+    const acceptance = new ESLint({
+      cwd: root,
+      overrideConfigFile: true,
+      overrideConfig: [...presets.acceptanceTests(), consumerSettings],
+    })
+    for (const file of ['test/example.js', 'test/example.ts']) {
+      // eslint-disable-next-line no-await-in-loop -- two files, order doesn't matter
+      const names = enabled((await acceptance.calculateConfigForFile(file)).rules).map(([name]) => name)
+      for (const prefix of ['wdio/', 'mocha/']) {
+        assert.ok(names.some((name) => name.startsWith(prefix)), `${file} has ${prefix} rules`)
+      }
+      assert.ok(!names.some((name) => name.startsWith('cypress/')), `${file} has no cypress/ rules`)
+    }
+  })
+})

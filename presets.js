@@ -63,11 +63,15 @@ export function service({ tests = 'vitest', level = 'default' } = {}) {
 
 /**
  * A repo that is only acceptance tests, or a test folder with its own eslint.config file.
+ * @param {{ level?: 'default' | 'strict' }} [options] - The strictness level.
  * @returns {import('eslint').Linter.Config[]} The preset.
  */
-export function acceptanceTests() {
+export function acceptanceTests({ level = 'default' } = {}) {
   // Only the plugin registration of frontier.cypress (qa's mocha rules need its mocha plugin), not its rules: here
   // every `*.spec.*` file is a WDIO suite.
   const cypressPlugins = frontier.cypress.filter((config) => !config.files)
-  return [...frontier.base, ...frontier.typescript, ...cypressPlugins, ...frontier.json, ...qa, ...frontier.prettier]
+  return atLevel(
+    [...frontier.base, ...frontier.typescript, ...cypressPlugins, ...frontier.json, ...qa, ...frontier.prettier],
+    level
+  )
 }
