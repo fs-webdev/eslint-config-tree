@@ -2,6 +2,10 @@
 
 ## 8.0.0 - unreleased
 
+- Presets take frontier's `level` (`'default'` or `'strict'`), and `reactApp` takes `jsxRuntime`.
+- SonarJS comes from frontier's guardrails, which own the duplicate-code and error-handling rules; the quality
+  layer keeps the rest at warn.
+
 - **Breaking: flat config only, ESLint 9, Node 24, ESM.** Built on `@fs/eslint-config-frontier-react` 12, which
   drops `eslint-config-airbnb` (see its RULES.md).
 - Layers `quality` (SonarJS + promise), `react` (test selectors) and `qa` (WDIO + mocha + chai suites under

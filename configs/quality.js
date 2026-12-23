@@ -1,8 +1,11 @@
-// Tree's additions for any code: SonarJS and promise rules at `warn`, so they show up in editors and the lint
-// warnings sheet without blocking a build. Applies to React apps and Node services alike.
+// Tree's additions for any code: more SonarJS rules and the promise rules at `warn`, so they show up in editors and
+// the lint warnings sheet without blocking a build. Applies to React apps and Node services alike.
+//
+// The SonarJS plugin is registered by frontier's guardrails layer (part of every preset), which also owns the SonarJS
+// rules aimed at AI mistakes (duplicate functions and branches, swallowed exceptions, cognitive complexity); they
+// follow the preset's strictness level, so they are not repeated here.
 import { files, scope, withPluginsEverywhere } from '@fs/eslint-config-frontier-react'
 import promise from 'eslint-plugin-promise'
-import sonarjs from 'eslint-plugin-sonarjs'
 import { RELAXED_FILES } from '../files.js'
 
 const { CODE_FILES } = files
@@ -11,7 +14,7 @@ export default withPluginsEverywhere('tree/quality', [
   {
     name: 'tree/quality',
     files: CODE_FILES,
-    plugins: { promise, sonarjs },
+    plugins: { promise },
     rules: {
       'no-console': ['warn', { allow: ['warn', 'error', 'trace', 'time'] }],
 
@@ -26,30 +29,21 @@ export default withPluginsEverywhere('tree/quality', [
       'promise/param-names': 'warn',
       'promise/valid-params': 'warn',
 
-      'sonarjs/cognitive-complexity': ['warn', 30], // past this, split the component or service
       'sonarjs/max-switch-cases': ['warn', 15],
-      'sonarjs/no-all-duplicated-branches': 'warn',
-      'sonarjs/no-collapsible-if': 'warn',
       'sonarjs/no-collection-size-mischeck': 'warn',
       'sonarjs/no-duplicate-string': ['warn', { threshold: 4 }],
-      'sonarjs/no-duplicated-branches': 'warn',
       'sonarjs/no-element-overwrite': 'warn',
       'sonarjs/no-empty-collection': 'warn',
       'sonarjs/no-extra-arguments': 'warn',
       'sonarjs/no-gratuitous-expressions': 'warn',
-      'sonarjs/no-identical-conditions': 'warn',
-      'sonarjs/no-identical-expressions': 'warn',
-      'sonarjs/no-identical-functions': ['warn', 4],
       'sonarjs/no-ignored-return': 'warn',
       'sonarjs/no-inverted-boolean-check': 'warn',
       'sonarjs/no-nested-switch': 'warn',
       'sonarjs/no-redundant-boolean': 'warn',
-      'sonarjs/no-redundant-jump': 'warn',
       'sonarjs/no-same-line-conditional': 'warn',
       'sonarjs/no-small-switch': 'warn',
       'sonarjs/no-unused-collection': 'warn',
       'sonarjs/no-use-of-empty-return-value': 'warn',
-      'sonarjs/no-useless-catch': 'warn',
       'sonarjs/non-existent-operator': 'warn',
       'sonarjs/prefer-object-literal': 'warn',
       'sonarjs/prefer-while': 'warn',
@@ -68,6 +62,7 @@ export default withPluginsEverywhere('tree/quality', [
           'sonarjs/cognitive-complexity': ['warn', 50],
           'sonarjs/no-duplicate-string': 'off',
           'sonarjs/no-identical-functions': 'off',
+          'sonarjs/no-commented-code': 'off',
         },
       },
     ],
