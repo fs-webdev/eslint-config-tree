@@ -4,4 +4,4 @@
 import { presets as frontier } from '@fs/eslint-config-frontier-react'
 import { defineConfig } from 'eslint/config'
 
-export default defineConfig([{ ignores: ['demo/*.*', 'test/**'] }, ...frontier.tooling()])
+export default defineConfig([{ ignores: ['demo/*.*', 'demo/types/**', 'test/**', 'types/**'] }, ...frontier.tooling()])

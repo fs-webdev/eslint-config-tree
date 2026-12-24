@@ -7,12 +7,14 @@ import { RELAXED_FILES } from '../files.js'
 const ELEMENTS = ['anchor', 'button', 'input', 'onChange', 'onClick', 'onKeyDown', 'onKeyUp', 'onSubmit']
 const testSelector = ['warn', 'always', { ignoreDisabled: false, ignoreReadonly: false, testAttribute: 'data-testid' }]
 
-export default withPluginsEverywhere('tree/react', [
-  {
-    name: 'tree/react/test-selectors',
-    files: files.JSX_FILES,
-    ignores: RELAXED_FILES,
-    plugins: { 'test-selectors': testSelectors },
-    rules: Object.fromEntries(ELEMENTS.map((element) => [`test-selectors/${element}`, testSelector])),
-  },
-])
+export default /** @type {import('eslint').Linter.Config[]} */ (
+  withPluginsEverywhere('tree/react', [
+    {
+      name: 'tree/react/test-selectors',
+      files: files.JSX_FILES,
+      ignores: RELAXED_FILES,
+      plugins: { 'test-selectors': testSelectors },
+      rules: Object.fromEntries(ELEMENTS.map((element) => [`test-selectors/${element}`, testSelector])),
+    },
+  ])
+)

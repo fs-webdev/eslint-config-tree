@@ -13,4 +13,4 @@ export const configs = { qa, quality, react }
 export { presets }
 export * as files from './files.js'
 
-export default presets.reactApp()
+export default /** @type {import('eslint').Linter.Config[]} */ (presets.reactApp())

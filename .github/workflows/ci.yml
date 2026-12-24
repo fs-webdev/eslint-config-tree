@@ -50,6 +50,13 @@ jobs:
       - name: Test
         run: npm test
 
+      # types/ is generated from the JSDoc and committed, so git installs get it too.
+      - name: Types
+        run: |
+          npm run types
+          git diff --exit-code -- types || { echo "::error::types/ is out of date: run npm run types and commit it"; exit 1; }
+          npm run types:check
+
       # Runs only after the steps above pass.
       - name: Publish
         if: github.event_name == 'push'

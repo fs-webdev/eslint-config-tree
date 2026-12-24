@@ -9,8 +9,9 @@
 - SonarJS comes from frontier's guardrails, which own the duplicate-code and error-handling rules; the quality
   layer keeps the rest at warn.
 
-- **Breaking: flat config only, ESLint 9, Node 24, ESM.** Built on `@fs/eslint-config-frontier-react` 12, which
+- **Breaking: flat config only, ESLint 9.39+ or 10, Node 22.22+ or 24.15+, ESM.** Built on `@fs/eslint-config-frontier-react` 12, which
   drops `eslint-config-airbnb` (see its RULES.md).
+- Ships type declarations (`types/`, generated from the JSDoc), so a TypeScript `eslint.config.ts` type-checks.
 - Layers `quality` (SonarJS + promise), `react` (test selectors) and `qa` (WDIO + mocha + chai suites under
   `test/`), and presets `reactApp()`, `service({ tests })` and `acceptanceTests()`. The default export is
   `reactApp()`.
