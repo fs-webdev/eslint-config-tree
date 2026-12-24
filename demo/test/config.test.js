@@ -114,13 +114,51 @@ describe('@fs/eslint-config-tree acceptanceTests', () => {
       overrideConfigFile: true,
       overrideConfig: [...presets.acceptanceTests(), consumerSettings],
     })
-    for (const file of ['test/example.js', 'test/example.ts']) {
-      // eslint-disable-next-line no-await-in-loop -- two files, order doesn't matter
+    // Every file under the folder's own eslint.config file is a suite, not only `test/**`: a `ui-tests/` folder holds
+    // `tests/login-spec.ts` and suites at its root.
+    for (const file of ['test/example.js', 'test/example.ts', 'tests/login-spec.ts', 'login-spec.js']) {
+      // eslint-disable-next-line no-await-in-loop -- four files, order doesn't matter
       const names = enabled((await acceptance.calculateConfigForFile(file)).rules).map(([name]) => name)
       for (const prefix of ['wdio/', 'mocha/']) {
         assert.ok(names.some((name) => name.startsWith(prefix)), `${file} has ${prefix} rules`)
       }
       assert.ok(!names.some((name) => name.startsWith('cypress/')), `${file} has no cypress/ rules`)
+    }
+  })
+})
+
+describe('@fs/eslint-config-tree preset options', () => {
+  const ruleLevel = async (config, file, rule) => {
+    const resolved = await new ESLint({
+      cwd: root,
+      overrideConfigFile: true,
+      overrideConfig: [...config, consumerSettings],
+    }).calculateConfigForFile(file)
+    const setting = resolved.rules[rule]
+    return Array.isArray(setting) ? setting[0] : setting
+  }
+
+  it('reactApp passes jsxRuntime through to frontier', async () => {
+    assert.equal(await ruleLevel(presets.reactApp(), 'src/App.jsx', 'react/react-in-jsx-scope'), 2)
+    assert.equal(
+      await ruleLevel(presets.reactApp({ jsxRuntime: 'automatic' }), 'src/App.jsx', 'react/react-in-jsx-scope'),
+      0
+    )
+  })
+
+  it('reactApp and service pass level through to frontier', async () => {
+    for (const [preset, file] of [
+      [presets.reactApp, 'src/App.tsx'],
+      [presets.service, 'src/index.ts'],
+    ]) {
+      // eslint-disable-next-line no-await-in-loop -- two presets, order doesn't matter
+      assert.equal(await ruleLevel(preset(), file, '@typescript-eslint/no-explicit-any'), 1, `${preset.name} default`)
+      assert.equal(
+        // eslint-disable-next-line no-await-in-loop -- two presets, order doesn't matter
+        await ruleLevel(preset({ level: 'strict' }), file, '@typescript-eslint/no-explicit-any'),
+        2,
+        `${preset.name} strict`
+      )
     }
   })
 })

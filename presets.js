@@ -1,6 +1,6 @@
 // Tree presets: frontier's layers plus Tree's quality, React and acceptance-test layers.
 import { atLevel, files, configs as frontier, scope } from '@fs/eslint-config-frontier-react'
-import qa from './configs/qa.js'
+import qa, { qaFor } from './configs/qa.js'
 import quality from './configs/quality.js'
 import react from './configs/react.js'
 import { ACCEPTANCE_TEST_FILES } from './files.js'
@@ -72,7 +72,15 @@ export function acceptanceTests({ level = 'default' } = {}) {
   // every `*.spec.*` file is a WDIO suite.
   const cypressPlugins = frontier.cypress.filter((config) => !config.files)
   return atLevel(
-    [...frontier.base, ...frontier.typescript, ...cypressPlugins, ...frontier.json, ...qa, ...frontier.prettier],
+    // Every file under this config is a suite, wherever the folder sits (`ui-tests/tests/login-spec.ts`).
+    [
+      ...frontier.base,
+      ...frontier.typescript,
+      ...cypressPlugins,
+      ...frontier.json,
+      ...qaFor(['**']),
+      ...frontier.prettier,
+    ],
     level
   )
 }

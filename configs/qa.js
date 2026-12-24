@@ -18,22 +18,28 @@ import { ACCEPTANCE_TEST_FILES } from '../files.js'
 // frontier's typescript layer already parses with types.
 const wdioFlat = wdio.configs['flat/recommended']
 
-// Scoped to code files: `test/**` also matches test/tsconfig.json, where these JavaScript rules can't run.
-export default /** @type {import('eslint').Linter.Config[]} */ (
-  withPluginsEverywhere(
+/**
+ * The qa layer for suites in the given files. The default export covers `test/**`; `presets.acceptanceTests()` uses
+ * `['**']`, since every file under its eslint.config file is a suite.
+ * Scoped to code files: `test/**` also matches test/tsconfig.json, where these JavaScript rules can't run.
+ * @param {string[]} suiteFiles - Globs for the acceptance suites.
+ * @returns {import('eslint').Linter.Config[]} The layer.
+ */
+export function qaFor(suiteFiles) {
+  return withPluginsEverywhere(
     'tree/qa',
     scope(
       [
         {
           name: 'tree/qa/wdio',
-          files: ACCEPTANCE_TEST_FILES,
+          files: suiteFiles,
           plugins: wdioFlat.plugins,
           languageOptions: { globals: wdioFlat.languageOptions.globals },
           rules: wdio.configs.recommended.rules,
         },
         {
           name: 'tree/qa/rules',
-          files: ACCEPTANCE_TEST_FILES,
+          files: suiteFiles,
           // mocha comes from frontier's cypress layer, which registers it for every file; a second copy would clash.
           plugins: { 'chai-friendly': chaiFriendly },
           languageOptions: {
@@ -67,7 +73,7 @@ export default /** @type {import('eslint').Linter.Config[]} */ (
           [
             {
               name: 'tree/qa/typescript',
-              files: ACCEPTANCE_TEST_FILES,
+              files: suiteFiles,
               rules: {
                 '@typescript-eslint/no-unused-expressions': 'off',
                 // The type-aware version of wdio/await-expect.
@@ -86,4 +92,6 @@ export default /** @type {import('eslint').Linter.Config[]} */ (
       { files: files.CODE_FILES }
     )
   )
-)
+}
+
+export default /** @type {import('eslint').Linter.Config[]} */ (qaFor(ACCEPTANCE_TEST_FILES))

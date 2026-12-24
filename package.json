@@ -76,7 +76,7 @@
     "node": "^22.22.2 || >=24.15.0"
   },
   "peerDependencies": {
-    "eslint": "^9.39.0 || ^10.0.0",
+    "eslint": "^9.39.2 || ^10.0.0",
     "typescript": ">=5.0.0 <6.1.0"
   },
   "peerDependenciesMeta": {

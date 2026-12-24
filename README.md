@@ -1,7 +1,7 @@
 # eslint-config-tree
 
 Tree's ESLint flat configs, on top of
-[@fs/eslint-config-frontier-react](https://github.com/fs-webdev/eslint-config-frontier-react). Requires ESLint 9.39+
+[@fs/eslint-config-frontier-react](https://github.com/fs-webdev/eslint-config-frontier-react). Requires ESLint 9.39.2+
 or 10, and Node 22.22+ or 24.15+. Type declarations ship in `types/`, so an `eslint.config.ts` type-checks.
 
 ## Usage
