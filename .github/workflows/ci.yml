@@ -38,20 +38,31 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_PUBLISH_TOKEN }}
 
-      # NOTE: Because we are loosely-pinned to our linting dependencies, there will
-      # sometimes be changes to subsets of rules that we did not initiate. This is so
-      # that we can manually review when things change, and be certain that we did not
-      # lose config we care about.
-      #
-      # This is the whole gate, exactly as on Travis. Do not add a `npm run lint` step:
-      # the demo/ and test/ fixtures carry deliberate violations, so `npm run lint`
-      # always exits 1. `npm test` regenerates the gitignored local-* snapshots and ava
-      # diffs them against the committed ones.
+      # eslint.config.js ignores the demo/ and test/ fixtures, which break rules on purpose.
+      - name: Lint
+        run: npm run lint
+
+      - name: Format
+        run: npm run format:check
+
+      # Snapshot tests of what the presets resolve to and report on the fixtures. Plugin updates we didn't start
+      # (we're loosely pinned) show up here as a snapshot diff to review; `npm run test:update` accepts them.
       - name: Test
         run: npm test
 
-      # Replaces the `deploy: provider: script` entry. Travis only ran deploy after a
-      # green `script:`; here that ordering is just step order.
+      # types/ is generated from the JSDoc and committed, so git installs get it too.
+      - name: Types
+        run: |
+          npm run types
+          # --porcelain also lists new, untracked declarations
+          if [ -n "$(git status --porcelain -- types)" ]; then
+            git status --short -- types
+            echo "::error::types/ is out of date: run npm run types and commit it"
+            exit 1
+          fi
+          npm run types:check
+
+      # Runs only after the steps above pass.
       - name: Publish
         if: github.event_name == 'push'
         run: npm run publish

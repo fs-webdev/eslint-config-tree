@@ -1,8 +1,7 @@
 {
   "name": "@fs/eslint-config-tree",
-  "version": "7.0.0",
-  "description": "Shared Tree configuration that contains overrides and enhancements on top of the base frontier configuration.",
-  "main": "index.js",
+  "version": "8.0.0-alpha.0",
+  "description": "Composable ESLint flat configs for Tree repos, on top of @fs/eslint-config-frontier-react",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/fs-webdev/eslint-config-tree.git"
@@ -16,51 +15,74 @@
   "githubAutomatorOptions": {
     "disableSlackNotifications": true
   },
-  "ava": {
-    "files": [
-      "demo/test/*.js"
-    ]
-  },
   "files": [
-    "**/*.*",
-    "!.github/**",
-    "!demo/**",
-    "!test/**",
-    "!.*"
+    "index.js",
+    "presets.js",
+    "files.js",
+    "configs/",
+    "types/"
   ],
   "dependencies": {
-    "@babel/eslint-parser": "^7.28.6",
-    "@eslint-community/eslint-plugin-eslint-comments": "^4.7.1",
-    "@fs/eslint-config-frontier-react": "^11.5.0",
-    "eslint": "^8.57.1",
-    "eslint-plugin-deprecate": "^0.9.0",
-    "eslint-plugin-mocha": "^10.5.0",
-    "eslint-plugin-promise": "^7.2.1",
-    "eslint-plugin-sonarjs": "^4.0.2",
-    "eslint-plugin-test-selectors": "^2.2.0",
-    "eslint-plugin-wdio": "9.23.0"
+    "@fs/eslint-config-frontier-react": "github:fs-webdev/eslint-config-frontier-react#jordi/flat-config-consumers",
+    "eslint-plugin-chai-friendly": "^1.2.1",
+    "eslint-plugin-promise": "^7.3.0",
+    "eslint-plugin-test-selectors": "^2.2.1",
+    "eslint-plugin-wdio": "^9.28.0",
+    "globals": "^17.15.0"
   },
   "devDependencies": {
     "@fs/npm-publisher": "^1.6.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "^26.1.2",
     "@wdio/globals": "^9.29.1",
-    "ava": "^7.0.0",
-    "file-manager-js": "^3.1.6",
+    "eslint": "^9.39.0",
     "husky": "^9.1.7",
+    "prettier": "^3.6.2",
     "typescript": "^5.9.3"
   },
   "scripts": {
-    "lint": "eslint demo test",
-    "lint:fix": "eslint demo test --fix",
-    "lint:quiet": "eslint demo test --quiet",
-    "lint:report": "eslint demo '**/*.html' --format html --output-file ./reports/linting/linting_report.html & eslint demo test --format json --output-file ./reports/linting/linting_report.json",
-    "lint:snapshot": "rm -f ./demo/test/snapshots/local-linting-output.txt ./demo/test/snapshots/local-rule-matrix.txt; eslint --print-config file.js > ./demo/test/snapshots/local-linting-final-config.json; eslint --print-config file.ts > ./demo/test/snapshots/local-linting-final-config-ts.json; eslint --print-config test/file.js > ./demo/test/snapshots/local-linting-final-config-qa.json; eslint --print-config test/file.ts > ./demo/test/snapshots/local-linting-final-config-qa-ts.json; eslint demo test --no-color --output-file ./demo/test/snapshots/local-linting-output.txt; npm run test:matrix; npm run test:format",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "publish": "npmPublish",
-    "test": "npm run lint:snapshot; ava",
-    "test:format": "node demo/test/snapshots/format-config.js",
-    "test:matrix": "node demo/test/snapshots/rule-matrix.js",
-    "test:update": "npm run lint:snapshot; ava --update-snapshots",
-    "prepare": "husky"
-  }
+    "test": "node --test demo/test/*.test.js",
+    "test:update": "node --test --test-update-snapshots demo/test/*.test.js",
+    "prepare": "husky",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "types": "rm -rf types && tsc -p tsconfig.types.json && prettier --write types --log-level warn",
+    "types:check": "tsc -p demo/types"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./index.js"
+    },
+    "./configs/*": {
+      "types": "./types/configs/*.d.ts",
+      "default": "./configs/*.js"
+    },
+    "./presets": {
+      "types": "./types/presets.d.ts",
+      "default": "./presets.js"
+    },
+    "./files": {
+      "types": "./types/files.d.ts",
+      "default": "./files.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": "^22.22.2 || >=24.15.0"
+  },
+  "peerDependencies": {
+    "eslint": "^9.39.2 || ^10.0.0",
+    "typescript": ">=5.0.0 <6.1.0"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
+  },
+  "prettier": "@fs/eslint-config-frontier-react/prettier-options"
 }

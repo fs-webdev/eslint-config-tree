@@ -10,4 +10,3 @@
 **/node_modules
 /reports/**
 npm-debug.log
-/demo/test/snapshots/local*

@@ -4,15 +4,12 @@
 // file shape costs nothing in fixture files. Each entry exists because some consumer repo actually looks like
 // it; the `why` is the reason we care, and it is what a reviewer should check the matrix against.
 //
-// This drives the compact rule matrix (see rule-matrix.js), which is the contract this package is asserting.
-// The four full `--print-config` dumps in the `lint:snapshot` script are kept separately, and deliberately not
-// grown: each one is several thousand lines of snapshot, so they provide breadth while this list provides the
-// per-file-shape detail in a form a human can actually read in a diff.
+// This drives the rule matrix snapshot in config.test.js, which is the contract this package is asserting.
 
-module.exports = [
+export default [
   {
     path: 'file.js',
-    why: 'Ordinary application code. Must keep the full Jest ruleset -- nothing here is an acceptance test.',
+    why: 'Ordinary application code. No test-framework rules: Jest applies only to `*.test.*` files.',
   },
   {
     path: 'file.ts',
@@ -23,8 +20,12 @@ module.exports = [
     why: 'A Jest unit test in its normal home. Baseline for what untouched Jest treatment looks like.',
   },
   {
+    path: 'src/Component.tsx',
+    why: 'A React component. Gets the test-selector rules; no test framework.',
+  },
+  {
     path: 'src/features/test/helper.js',
-    why: 'NEGATIVE CASE. A nested `test/` dir inside `src/` holds Jest unit tests, so it must NOT be treated as an acceptance test. This is why qa.js does not use `**/test/**`.',
+    why: 'NEGATIVE CASE. A nested `test/` dir inside `src/` holds Jest unit tests, so it must NOT be treated as an acceptance test. This is why ACCEPTANCE_TEST_FILES is not `**/test/**`.',
   },
   {
     path: 'test/file.js',
@@ -44,7 +45,7 @@ module.exports = [
   },
   {
     path: 'test/client/login.spec.js',
-    why: 'Dot-`.spec.` inside an acceptance dir. Frontier unloads the jest plugin entirely for this shape, so our jest suppressions are harmless no-ops -- this probe proves the two paths converge rather than conflict.',
+    why: 'Dot-`.spec.` inside an acceptance dir. Inside an acceptance dir, so mocha/WDIO, never vitest or Jest.',
   },
   {
     path: 'test/pageObjects/LoginPage.js',
@@ -60,10 +61,10 @@ module.exports = [
   },
   {
     path: 'ui-tests/tests/login-spec.ts',
-    why: 'NEGATIVE CASE. A repo keeping its suite under `ui-tests/` is covered only if its own eslintrc sits inside that directory, which makes the suite `test/` from the config\'s point of view. Resolved from the repo root, as here, it is ordinary source.',
+    why: 'NEGATIVE CASE. A repo keeping its suite under `ui-tests/` is covered only if it gives that folder its own eslint.config file using `presets.acceptanceTests()`. Resolved from the repo root, as here, it is ordinary source.',
   },
   {
     path: 'packages/app/test/login-spec.js',
-    why: 'NEGATIVE CASE. Monorepo nesting is NOT covered -- no consumer has a top-level `packages/` directory. A monorepo package needing this should put an eslintrc in the package, where its `test/` is matched relative to that.',
+    why: 'NEGATIVE CASE. Monorepo nesting is NOT covered -- no consumer has a top-level `packages/` directory. A monorepo package needing this should scope the `qa` layer to its own folder.',
   },
 ]

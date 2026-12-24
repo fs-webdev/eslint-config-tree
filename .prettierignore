@@ -1,0 +1,4 @@
+# Fixtures break rules (and formatting) on purpose.
+demo/
+test/
+CHANGELOG.md
